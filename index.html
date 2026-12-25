@@ -3,276 +3,271 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Aeroengine Explorer - Interactive 3D High-Bypass Turbofan Engine Visualization">
-    <meta name="theme-color" content="#0a1428">
-    
-    <title>Aeroengine Explorer</title>
-    
+    <meta name="description" content="Aeroengine Explorer — an interactive 3D educational model of a high-bypass turbofan jet engine.">
+    <meta name="theme-color" content="#0b0f15">
+
+    <title>Aeroengine Explorer — 3D Turbofan Model</title>
+
     <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
 <body>
-    <!-- Background Elements -->
-    <div class="background-gradient"></div>
-    <div class="background-grid"></div>
-    <div class="background-noise"></div>
-    
-    <!-- Main Container -->
-    <div class="container">
-        <!-- Left Control Panel -->
-        <aside class="control-panel left-panel">
-            <!-- Header -->
-            <div class="panel-header">
-                <div class="logo-area">
-                    <h1 class="app-title">AEROENGINE</h1>
-                    <p class="app-subtitle">EXPLORER</p>
-                </div>
-                <div class="divider"></div>
-            </div>
+    <!-- Decorative background grid (kept subtle, pure CSS) -->
+    <div class="background-grid" aria-hidden="true"></div>
 
-            <!-- Engine Status Section -->
-            <section class="status-section">
-                <h2 class="section-title">ENGINE STATUS</h2>
-                
-                <div class="status-indicator">
-                    <div class="status-light" id="statusLight"></div>
+    <!-- Lets keyboard users jump straight past the controls to the 3D view -->
+    <a class="skip-link" href="#viewport-container">Skip to 3D viewport</a>
+
+    <div class="container">
+
+        <!-- ============================================================
+             LEFT PANEL — controls, engine status, telemetry
+             ============================================================ -->
+        <aside class="control-panel left-panel" aria-label="Engine controls and telemetry">
+
+            <header class="panel-header">
+                <h1 class="app-title">Aeroengine <span class="app-title-light">Explorer</span></h1>
+                <p class="app-subtitle">High-bypass turbofan · interactive 3D</p>
+            </header>
+
+            <!-- Engine status + live telemetry readouts -->
+            <section class="status-section" aria-labelledby="statusHeading">
+                <h2 class="section-title" id="statusHeading">Engine status</h2>
+
+                <div class="status-indicator" role="status" aria-live="polite" aria-atomic="true">
+                    <span class="status-light" id="statusLight" aria-hidden="true"></span>
                     <span class="status-text" id="statusText">STANDBY</span>
                 </div>
 
-                <!-- Metrics Grid -->
                 <div class="metrics-grid">
-                    <!-- RPM Metric -->
                     <div class="metric-card">
-                        <div class="metric-label">RPM</div>
+                        <div class="metric-label">Fan speed</div>
                         <div class="metric-value" id="rpmValue">0</div>
-                        <div class="metric-unit">RPM</div>
-                        <div class="metric-bar">
-                            <div class="metric-fill" id="rpmFill"></div>
+                        <div class="metric-unit">RPM (illustrative)</div>
+                        <div class="metric-bar" aria-hidden="true">
+                            <div class="metric-fill fill-blue" id="rpmFill"></div>
                         </div>
                     </div>
 
-                    <!-- Temperature Metric -->
                     <div class="metric-card">
-                        <div class="metric-label">T5</div>
+                        <div class="metric-label">T5 temp</div>
                         <div class="metric-value" id="tempValue">0</div>
-                        <div class="metric-unit">°C</div>
-                        <div class="metric-bar">
-                            <div class="metric-fill" id="tempFill"></div>
+                        <div class="metric-unit">°C (illustrative)</div>
+                        <div class="metric-bar" aria-hidden="true">
+                            <div class="metric-fill fill-amber" id="tempFill"></div>
                         </div>
                     </div>
 
-                    <!-- Airflow Metric -->
                     <div class="metric-card">
-                        <div class="metric-label">AIRFLOW</div>
-                        <div class="metric-value" id="airflowValue">0</div>
-                        <div class="metric-unit">kg/s</div>
-                        <div class="metric-bar">
-                            <div class="metric-fill" id="airflowFill"></div>
+                        <div class="metric-label">Airflow</div>
+                        <div class="metric-value" id="airflowValue">0.0</div>
+                        <div class="metric-unit">kg/s (illustrative)</div>
+                        <div class="metric-bar" aria-hidden="true">
+                            <div class="metric-fill fill-blue" id="airflowFill"></div>
                         </div>
                     </div>
 
-                    <!-- Fuel Flow Metric -->
                     <div class="metric-card">
-                        <div class="metric-label">FUEL</div>
+                        <div class="metric-label">Fuel flow</div>
                         <div class="metric-value" id="fuelValue">0</div>
-                        <div class="metric-unit">kg/h</div>
-                        <div class="metric-bar">
-                            <div class="metric-fill" id="fuelFill"></div>
+                        <div class="metric-unit">kg/h (illustrative)</div>
+                        <div class="metric-bar" aria-hidden="true">
+                            <div class="metric-fill fill-amber" id="fuelFill"></div>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <div class="divider"></div>
+            <!-- Start / Stop -->
+            <section class="control-section" aria-labelledby="controlHeading">
+                <h2 class="section-title" id="controlHeading">Engine control</h2>
 
-            <!-- Control Buttons Section -->
-            <section class="control-section">
-                <h2 class="section-title">CONTROLS</h2>
-                
                 <div class="button-group">
-                    <button class="btn btn-primary" id="startBtn">
-                        <span class="btn-icon">▶</span>
-                        <span class="btn-text">START</span>
+                    <button type="button" class="btn btn-primary" id="startBtn" aria-label="Start engine simulation">
+                        <svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 3 12.5 8l-8 5z" fill="currentColor"/></svg>
+                        <span class="btn-text">Start</span>
                     </button>
-                    <button class="btn btn-secondary" id="stopBtn">
-                        <span class="btn-icon">⏹</span>
-                        <span class="btn-text">STOP</span>
+                    <button type="button" class="btn btn-stop" id="stopBtn" aria-label="Stop engine simulation">
+                        <svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="4" y="4" width="8" height="8" rx="1.2" fill="currentColor"/></svg>
+                        <span class="btn-text">Stop</span>
                     </button>
                 </div>
             </section>
 
-            <div class="divider"></div>
+            <!-- View controls -->
+            <section class="visualization-section" aria-labelledby="visualizationHeading">
+                <h2 class="section-title" id="visualizationHeading">View</h2>
 
-            <!-- Visualization Section -->
-            <section class="visualization-section">
-                <h2 class="section-title">VISUALIZATION</h2>
-                
                 <div class="button-group vertical">
-                    <button class="btn btn-tertiary" id="explodedViewBtn">
-                        <span class="btn-icon">⊕</span>
-                        <span class="btn-text">EXPLODED VIEW</span>
+                    <button type="button" class="btn btn-tertiary" id="explodedViewBtn" aria-pressed="false" aria-label="Explode view: separate engine sections">
+                        <svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 2 2 5.2 8 8.4l6-3.2z"/><path d="M2 9.2 8 12.4l6-3.2" opacity=".6"/></svg>
+                        <span class="btn-text" id="explodedBtnText">Explode view</span>
                     </button>
-                    <button class="btn btn-tertiary" id="resetCameraBtn">
-                        <span class="btn-icon">⌂</span>
-                        <span class="btn-text">RESET CAMERA</span>
+                    <button type="button" class="btn btn-tertiary" id="resetCameraBtn" aria-label="Reset camera view">
+                        <svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 8a5.4 5.4 0 1 0 1.7-3.9"/><path d="M2.6 2.6v3h3"/></svg>
+                        <span class="btn-text">Reset view</span>
                     </button>
-                    <button class="btn btn-tertiary" id="autoRotateBtn">
-                        <span class="btn-icon">⟳</span>
-                        <span class="btn-text">AUTO ROTATE</span>
+                    <button type="button" class="btn btn-tertiary" id="autoRotateBtn" aria-pressed="false" aria-label="Auto-rotate camera">
+                        <svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.4 8a5.4 5.4 0 1 1-1.7-3.9"/><path d="M13.4 2.6v3h-3"/></svg>
+                        <span class="btn-text">Auto rotate</span>
                     </button>
                 </div>
             </section>
 
-            <div class="divider"></div>
-
-            <!-- Component Info Section -->
-            <section class="info-section">
-                <h2 class="section-title">COMPONENT</h2>
-                <div class="component-info" id="componentInfo">
-                    <p class="info-placeholder">Hover over engine parts to view details</p>
+            <!-- Selected component description (filled by script.js) -->
+            <section class="info-section" aria-labelledby="componentHeading">
+                <h2 class="section-title" id="componentHeading">Component</h2>
+                <div class="component-info" id="componentInfo" role="region" aria-live="polite" aria-atomic="true" aria-label="Selected component details">
+                    <p class="info-placeholder">Click a part of the engine, or pick one from the component list, to learn what it does.</p>
                 </div>
             </section>
 
-            <!-- Footer -->
-            <div class="panel-footer">
-                <p class="footer-text">Aeroengine Explorer</p>
-                <p class="footer-version">v1.0</p>
-            </div>
+            <footer class="panel-footer">
+                <p class="footer-text">Aeroengine Explorer · v2.0</p>
+                <p class="footer-note">Educational model, built with Three.js</p>
+            </footer>
         </aside>
 
-        <!-- Central 3D Viewport -->
-        <main class="viewport-container">
+        <!-- ============================================================
+             CENTER — 3D viewport
+             ============================================================ -->
+        <main class="viewport-container" id="viewport-container" tabindex="-1" aria-label="3D engine viewport">
             <div id="canvas-container"></div>
-            
-            <!-- Viewport Overlay Info -->
+
+            <!-- Non-interactive overlay labels sitting on top of the canvas -->
             <div class="viewport-overlay">
                 <div class="overlay-info top-left">
-                    <span class="info-badge" id="fpsCounter">FPS: 60</span>
+                    <span class="info-badge" id="fpsCounter" title="Frames per second">FPS: --</span>
                 </div>
                 <div class="overlay-info top-right">
-                    <span class="info-badge" id="meshCounter">Meshes: 0</span>
+                    <span class="info-badge" id="meshCounter" title="Meshes and draw calls in the scene">Meshes: --</span>
+                </div>
+                <div class="overlay-info top-center">
+                    <span class="stage-indicator" id="stageIndicator" role="status" aria-live="polite" hidden></span>
                 </div>
                 <div class="overlay-info bottom-center">
-                    <p class="instructions">Use mouse to rotate • Scroll to zoom • Right-click to pan</p>
+                    <p class="instructions" id="viewportHint">Drag to orbit · Scroll to zoom · Right-drag to pan · Click a part to inspect</p>
+                    <p class="disclaimer-chip">Illustrative educational model · simulated values, not certified engineering data</p>
                 </div>
             </div>
         </main>
 
-        <!-- Right Information Panel -->
-        <aside class="control-panel right-panel">
-            <!-- Engine Specifications -->
-            <section class="specs-section">
-                <h2 class="section-title">SPECIFICATIONS</h2>
-                
-                <div class="spec-item">
-                    <span class="spec-label">Engine Type:</span>
-                    <span class="spec-value">High-Bypass Turbofan</span>
-                </div>
-                
-                <div class="spec-item">
-                    <span class="spec-label">Bypass Ratio:</span>
-                    <span class="spec-value">9.2:1</span>
-                </div>
-                
-                <div class="spec-item">
-                    <span class="spec-label">Max Thrust:</span>
-                    <span class="spec-value">470 kN</span>
-                </div>
-                
-                <div class="spec-item">
-                    <span class="spec-label">Compression Ratio:</span>
-                    <span class="spec-value">27.3:1</span>
-                </div>
-                
-                <div class="spec-item">
-                    <span class="spec-label">OPR:</span>
-                    <span class="spec-value">44:1</span>
-                </div>
+        <!-- ============================================================
+             RIGHT PANEL — reference specs, component list, gauges
+             ============================================================ -->
+        <aside class="control-panel right-panel" aria-label="Engine reference information">
+
+            <section class="specs-section" aria-labelledby="specsHeading">
+                <h2 class="section-title" id="specsHeading">At a glance</h2>
+                <dl class="spec-list">
+                    <div class="spec-item">
+                        <dt>Layout</dt>
+                        <dd>Two-spool high-bypass turbofan</dd>
+                    </div>
+                    <div class="spec-item">
+                        <dt>Bypass ratio</dt>
+                        <dd>≈ 9 : 1</dd>
+                    </div>
+                    <div class="spec-item">
+                        <dt>Fan blades in model</dt>
+                        <dd>22</dd>
+                    </div>
+                    <div class="spec-item">
+                        <dt>Stages in model</dt>
+                        <dd>Fan · 3 LPC · 5 HPC · 2 HPT · 4 LPT</dd>
+                    </div>
+                    <div class="spec-item">
+                        <dt>Airflow path</dt>
+                        <dd>Bypass duct + engine core</dd>
+                    </div>
+                </dl>
             </section>
 
-            <div class="divider"></div>
+            <section class="components-section" aria-labelledby="componentsHeading">
+                <h2 class="section-title" id="componentsHeading">Components</h2>
 
-            <!-- Engine Components Legend -->
-            <section class="components-section">
-                <h2 class="section-title">COMPONENTS</h2>
-                
-                <div class="components-list">
-                    <div class="component-tag" data-component="fan">
-                        <span class="tag-dot" style="background: #00d4ff;"></span>
+                <div class="components-list" role="group" aria-label="Engine components — select one to inspect">
+                    <button type="button" class="component-tag" data-component="fan" aria-pressed="false" aria-label="Inspect Fan">
+                        <span class="tag-dot" style="background: #9fc4ea" aria-hidden="true"></span>
                         <span class="tag-name">Fan</span>
-                    </div>
-                    
-                    <div class="component-tag" data-component="lpc">
-                        <span class="tag-dot" style="background: #00ff88;"></span>
+                    </button>
+                    <button type="button" class="component-tag" data-component="lpc" aria-pressed="false" aria-label="Inspect Low-Pressure Compressor">
+                        <span class="tag-dot" style="background: #4fb39a" aria-hidden="true"></span>
                         <span class="tag-name">Low-Pressure Compressor</span>
-                    </div>
-                    
-                    <div class="component-tag" data-component="hpc">
-                        <span class="tag-dot" style="background: #ffaa00;"></span>
+                    </button>
+                    <button type="button" class="component-tag" data-component="hpc" aria-pressed="false" aria-label="Inspect High-Pressure Compressor">
+                        <span class="tag-dot" style="background: #d2a24c" aria-hidden="true"></span>
                         <span class="tag-name">High-Pressure Compressor</span>
-                    </div>
-                    
-                    <div class="component-tag" data-component="combustor">
-                        <span class="tag-dot" style="background: #ff4444;"></span>
+                    </button>
+                    <button type="button" class="component-tag" data-component="combustor" aria-pressed="false" aria-label="Inspect Combustor">
+                        <span class="tag-dot" style="background: #d9703f" aria-hidden="true"></span>
                         <span class="tag-name">Combustor</span>
-                    </div>
-                    
-                    <div class="component-tag" data-component="hpt">
-                        <span class="tag-dot" style="background: #ff6600;"></span>
+                    </button>
+                    <button type="button" class="component-tag" data-component="hpt" aria-pressed="false" aria-label="Inspect High-Pressure Turbine">
+                        <span class="tag-dot" style="background: #cf5b45" aria-hidden="true"></span>
                         <span class="tag-name">High-Pressure Turbine</span>
-                    </div>
-                    
-                    <div class="component-tag" data-component="lpt">
-                        <span class="tag-dot" style="background: #ff00aa;"></span>
+                    </button>
+                    <button type="button" class="component-tag" data-component="lpt" aria-pressed="false" aria-label="Inspect Low-Pressure Turbine">
+                        <span class="tag-dot" style="background: #b15c8d" aria-hidden="true"></span>
                         <span class="tag-name">Low-Pressure Turbine</span>
-                    </div>
-                    
-                    <div class="component-tag" data-component="nozzle">
-                        <span class="tag-dot" style="background: #8888ff;"></span>
+                    </button>
+                    <button type="button" class="component-tag" data-component="nozzle" aria-pressed="false" aria-label="Inspect Exhaust Nozzle">
+                        <span class="tag-dot" style="background: #8993c4" aria-hidden="true"></span>
                         <span class="tag-name">Exhaust Nozzle</span>
-                    </div>
+                    </button>
+                    <button type="button" class="component-tag" data-component="shaft" aria-pressed="false" aria-label="Inspect Core Shaft">
+                        <span class="tag-dot" style="background: #8b94a0" aria-hidden="true"></span>
+                        <span class="tag-name">Core Shaft</span>
+                    </button>
+                    <button type="button" class="component-tag" data-component="nacelle" aria-pressed="false" aria-label="Inspect Nacelle">
+                        <span class="tag-dot" style="background: #cfd5dc" aria-hidden="true"></span>
+                        <span class="tag-name">Nacelle</span>
+                    </button>
                 </div>
             </section>
 
-            <div class="divider"></div>
+            <section class="performance-section" aria-labelledby="performanceHeading">
+                <h2 class="section-title" id="performanceHeading">Performance</h2>
 
-            <!-- Performance Data -->
-            <section class="performance-section">
-                <h2 class="section-title">PERFORMANCE</h2>
-                
                 <div class="performance-gauge" id="thrustGauge">
-                    <div class="gauge-label">THRUST</div>
+                    <div class="gauge-label">Thrust</div>
                     <div class="gauge-value">0 %</div>
-                    <div class="gauge-bar">
+                    <div class="gauge-bar" aria-hidden="true">
                         <div class="gauge-fill"></div>
                     </div>
                 </div>
 
                 <div class="performance-gauge" id="efficiencyGauge">
-                    <div class="gauge-label">EFFICIENCY</div>
+                    <div class="gauge-label">Efficiency</div>
                     <div class="gauge-value">0 %</div>
-                    <div class="gauge-bar">
+                    <div class="gauge-bar" aria-hidden="true">
                         <div class="gauge-fill"></div>
                     </div>
                 </div>
             </section>
 
-            <!-- Footer -->
-            <div class="panel-footer">
-                <p class="footer-text">Interactive 3D Engine Viewer</p>
-                <p class="footer-credits">Powered by Three.js</p>
-            </div>
+            <p class="panel-disclaimer" role="note">
+                Values are illustrative for learning. This is not certified engineering data or a real engine simulation, and the project is not affiliated with any aerospace manufacturer.
+            </p>
+
+            <footer class="panel-footer">
+                <p class="footer-text">Interactive 3D engine viewer</p>
+                <p class="footer-note">Powered by Three.js r128</p>
+            </footer>
         </aside>
     </div>
 
-    <!-- Three.js Library -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@r128/examples/js/controls/OrbitControls.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@r128/examples/js/loaders/GLTFLoader.js"></script>
+    <noscript>
+        <p class="noscript-message">Aeroengine Explorer needs JavaScript enabled to draw the 3D engine.</p>
+    </noscript>
 
-    <!-- Application Scripts -->
+    <!-- Three.js r128 and the matching OrbitControls helper (both from CDN) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <!-- Application code -->
     <script src="script.js"></script>
 </body>
 </html>
